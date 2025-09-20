@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiujie.equip.mapper.MenuMapper">
+    <select id="findAll" parameterType="java.util.Map" resultType="com.jiujie.equip.vo.sys.MenuVOExt">
+        SELECT
+        *
+        FROM (
+        SELECT
+        t.id,
+        t.description,
+        t.name,
+        t.priority,
+        t.url,
+        t.permission_prefix_code,
+        t.parent_id,
+        t.system_source,
+        COALESCE(t2.name, '顶级菜单') AS parent_name,
+        code1.config_name as menu_type_name
+        FROM
+        t_jj_sys_menu t
+        LEFT JOIN t_jj_sys_menu t2 ON t.parent_id = t2.id
+        LEFT JOIN t_jj_sys_code code1 on code1.type_code = 'MENU_TYPE' and code1.config_code = t.menu_type
+        ORDER BY
+        priority
+        ) AS t
+        WHERE id != '1'
+        <if test="condition.roleIds != null">
+            AND t.id IN (
+            SELECT
+            DISTINCT menu_id
+            FROM
+            t_jj_sys_role_permission r
+            LEFT JOIN
+            t_jj_sys_permission p ON r.permission_id = p.id
+            WHERE
+            1 = 1
+            AND r.role_id IN
+            <foreach open="(" close=")" collection="condition.roleIds" item="roleId" separator=",">
+                #{roleId}
+            </foreach>
+            UNION
+            SELECT
+            DISTINCT m.parent_id AS menu_id
+            FROM
+            t_jj_sys_role_permission r
+            LEFT JOIN
+            t_jj_sys_permission p ON r.permission_id = p.id
+            LEFT JOIN
+            t_jj_sys_menu m ON p.menu_id = m.id
+            WHERE
+            1 = 1
+            AND r.role_id IN
+            <foreach open="(" close=")" collection="condition.roleIds" item="roleId" separator=",">
+                #{roleId}
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <select id="findMenuListWithPermission" parameterType="java.util.Map" resultType="com.jiujie.equip.vo.sys.MenuVOExt">
+        SELECT
+        *
+        FROM (
+        SELECT
+        t.id,
+        t.parent_id,
+        t.name,
+        t.permission_prefix_code,
+        t.priority,
+        t.menu_type,
+        t.system_source
+        FROM
+        t_jj_sys_menu t
+        LEFT JOIN
+        t_jj_sys_menu t2 ON t.parent_id = t2.id
+        where 1 = 1
+        <if test="userId != null and userId != ''">
+            and t.id in (select a3.id from t_jj_sys_role_permission a1 left join t_jj_sys_permission a2 on a2.id = a1.permission_id
+            left join t_jj_sys_menu a3 on a3.id = a2.menu_id
+            where a1.role_id in (select role_id from t_jj_sys_user_role where user_id = #{userId}))
+        </if>
+        UNION
+        SELECT
+        id,
+        menu_id AS parent_id,
+        name,
+        '' AS permission_prefix_code,
+        CASE WHEN name = '查看' THEN -3 WHEN name = '编辑' THEN -2 ELSE -1 END AS priority,
+        '' as menu_type,
+        '' as system_source
+        FROM
+        t_jj_sys_permission p
+        WHERE
+        EXISTS (SELECT 1 FROM t_jj_sys_menu m WHERE p.menu_id = m.id)
+        <if  test="userId != null and userId != ''">
+            and p.id in (select a1.permission_id from t_jj_sys_role_permission a1 left join t_jj_sys_user_role a2 on a2.role_id = a1.role_id
+            where a2.user_id = #{userId})
+        </if>
+        ) AS t
+        WHERE id != '1'
+        ORDER BY priority
+    </select>
+
+    <select id="getCurPdaMenuList" parameterType="java.util.Map" resultType="com.jiujie.equip.vo.sys.MenuVO">
+        select distinct t4.* from t_jj_sys_user_role t1
+                                      left join t_jj_sys_role t2 on t2.id = t1.role_id
+                                      left join t_jj_sys_role_permission t3 on t3.role_id = t1.role_id
+                                      left join t_jj_sys_menu t4 on t4.id = t3.permission_id
+        where t1.user_id = #{userId} and t4.menu_type = '2'
+        order by t4.priority
+    </select>
+
+
+
+</mapper>

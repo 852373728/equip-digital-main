@@ -1,0 +1,12 @@
+{
+  "globals": {
+    "Alloc": true,
+    "Board": true,
+    "GlobalInterface": true,
+    "Http": true,
+    "CodeModule": true,
+    "Mat": true,
+    "Rtn": true,
+    "Statistics": true
+  }
+}

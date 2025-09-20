@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jiujie.equip.mapper.RoleMapper">
+
+    <select id="findRoleList" parameterType="java.util.Map" resultType="com.jiujie.equip.vo.sys.RoleVOExt">
+        <include refid="sql_role"/>
+        ORDER BY
+        role_type
+
+    </select>
+
+    <select id="countRole" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM (
+        <include refid="sql_role"/>
+
+        ) AS dat
+    </select>
+
+    <select id="findRoleSelectList" parameterType="java.util.Map" resultType="com.jiujie.equip.vo.sys.RoleVOExt">
+        SELECT
+        *
+        FROM
+        t_jj_sys_role t
+        WHERE 1=1
+
+        <if test="inputValue != null and inputValue != ''">
+            AND t.name LIKE CONCAT('%', #{inputValue}, '%')
+        </if>
+
+        <if test="roleType != null and roleType != ''">
+            AND t.role_type >= #{roleType}
+        </if>
+
+        ORDER BY
+        t.role_type, t.name
+    </select>
+    <select id="findListByUserIdList" resultType="com.jiujie.equip.vo.sys.RoleVOExt">
+        SELECT t1.*,t2.user_id
+        FROM "t_jj_sys_role" t1
+        INNER JOIN t_jj_sys_user_role t2 on t2.role_id = t1."id"
+        WHERE t2.user_id in
+        <foreach item="item" collection="userIdList" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <sql id="sql_role">
+        SELECT
+        *
+        FROM
+        t_jj_sys_role t
+        WHERE 1=1
+
+        <if test="condition.name != null and condition.name != ''">
+            AND t.name LIKE CONCAT('%', #{condition.name}, '%')
+        </if>
+
+        <if test="condition.userId != null and condition.userId != ''">
+            AND EXISTS (
+            SELECT
+            1
+            FROM
+            t_jj_sys_user_role r
+            WHERE 1=1
+            AND t.id = r.role_id
+            AND r.user_id = #{condition.userId}
+            )
+        </if>
+    </sql>
+
+    <update id="updateUserFactory" parameterType="java.util.Map">
+        update t_jj_sys_user set factory_id = null where id in
+                                                         (select a.id from (
+                                                                               (select t1.id, max(t3.need_wh::integer) as need_wh from t_jj_sys_user t1
+                                                                                                                                           left join t_jj_sys_user_role t2 on t2.user_id = t1.id
+                                                                                                                                           left join t_jj_sys_role t3 on t3.id = t2.role_id
+                                                                                group by t1.id)) a
+                                                          where a.need_wh = 0)
+    </update>
+
+    <delete id="deleteUserWh" parameterType="java.util.Map">
+        delete from t_jj_wms_wh_user_rel where user_id in
+                                               (select a.id from (
+                                                                     (select t1.id, max(t3.need_wh::integer) as need_wh from t_jj_sys_user t1
+                                                                                                                                 left join t_jj_sys_user_role t2 on t2.user_id = t1.id
+                                                                                                                                 left join t_jj_sys_role t3 on t3.id = t2.role_id
+                                                                      group by t1.id)) a
+                                                where a.need_wh = 0)
+    </delete>
+</mapper>

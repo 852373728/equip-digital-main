@@ -1,0 +1,97 @@
+{
+    "CODE_MODIFY_STATUS": {
+    "typeName": "码表枚举匹配状态",
+    "list": [
+      {
+        "configCode": "1",
+        "configName": "枚举新增",
+        "remark": "success"
+      },
+      {
+        "configCode": "2",
+        "configName": "枚举修改",
+        "remark": "warning"
+      },
+      {
+        "configCode": "3",
+        "configName": "已同步数据",
+        "remark": "green"
+      },
+      {
+        "configCode": "4",
+        "configName": "枚举未改动",
+        "remark": "black"
+      },
+      {
+        "configCode": "5",
+        "configName": "仅存在码表",
+        "remark": "gray"
+      }
+    ]
+  },
+  "IS_ACTIVE": {
+    "typeName": "启用状态",
+    "list": [
+      {
+        "configCode": "1",
+        "configName": "启用",
+        "remark": ""
+      },
+      {
+        "configCode": "0",
+        "configName": "禁用",
+        "remark": ""
+      }
+    ]
+  },
+  "MENU_TYPE": {
+    "typeName": "菜单类型",
+    "list": [
+      {
+        "configCode": "1",
+        "configName": "网站",
+        "remark": ""
+      },
+      {
+        "configCode": "2",
+        "configName": "手机h5",
+        "remark": ""
+      }
+    ]
+  },
+  "ROLE_TYPE": {
+    "typeName": "角色类型",
+    "list": [
+      {
+        "configCode": "01",
+        "configName": "超级管理员",
+        "remark": ""
+      },
+      {
+        "configCode": "02",
+        "configName": "普通管理员",
+        "remark": ""
+      },
+      {
+        "configCode": "09",
+        "configName": "普通用户",
+        "remark": ""
+      }
+    ]
+  },
+  "YES_NO": {
+    "typeName": "是否",
+    "list": [
+      {
+        "configCode": "1",
+        "configName": "是",
+        "remark": ""
+      },
+      {
+        "configCode": "0",
+        "configName": "否",
+        "remark": ""
+      }
+    ]
+  }
+}
