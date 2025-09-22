@@ -11,6 +11,7 @@ server:
         same-site: lax
 
 logging:
+  config: classpath:logback-spring.xml
   level:
     com:
       jiujie:
@@ -18,7 +19,7 @@ logging:
 
 spring:
   profiles:
-    active: dev
+    active: test
   datasource:
     url: jdbc:postgresql://120.79.137.53:5432/equipdigital_dev
     username: equipdigital_dev
@@ -55,15 +56,10 @@ server:
   servlet:
     context-path: /dev-api
 
-logging:
-  file:
-    name: D:/ideaWorkSpace/log/equip-digital-main-log/equip-digital-main.log
-  logback:
-    rollingpolicy:
-      file-name-pattern: D:/ideaWorkSpace/log/equip-digital-main-log/equip-digital-main-%d{yyyy-MM-dd}.log
-      max-history: 30
-      max-file-size: 50MB
-      total-size-cap: 2GB
+
+# 开发环境日志路径
+log:
+  path: D:/ideaWorkSpace/log/equip-digital-main-log
 
 ---
 spring:
@@ -75,12 +71,7 @@ server:
   servlet:
     context-path: /test-api
 
-logging:
-  file:
-    name: /data/log/equip-digital-main-log/equip-digital-main.log
-  logback:
-    rollingpolicy:
-      file-name-pattern: /data/log/equip-digital-main-log/equip-digital-main-%d{yyyy-MM-dd}.log
-      max-history: 30
-      max-file-size: 50MB
-      total-size-cap: 2GB
+
+# 测试环境日志路径
+log:
+  path: /data/log/equip-digital-main-log
